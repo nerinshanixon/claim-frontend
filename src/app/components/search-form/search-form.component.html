@@ -1,0 +1,30 @@
+<form class="grid" (ngSubmit)="onSearch()" [formGroup]="form">
+  <div class="row">
+    <input formControlName="query" placeholder="Quick search (claim #, claimant, employer)">
+    <input formControlName="claimNumber" placeholder="Claim Number">
+    <input formControlName="claimantName" placeholder="Claimant Name">
+    <input formControlName="ssn" placeholder="SSN">
+    <input formControlName="status" placeholder="Status">
+    <input formControlName="employer" placeholder="Employer">
+    <input formControlName="program" placeholder="Program">
+    <input formControlName="claimantType" placeholder="Claimant Type">
+    <input formControlName="brokerName" placeholder="Broker Name">
+    <input formControlName="adjustingOffice" placeholder="Adjusting Office">
+    <input formControlName="organization" placeholder="Organization 1">
+    <input formControlName="organization2" placeholder="Organization 2">
+    <input type="date" formControlName="fromIncidentDate" placeholder="From Incident Date">
+    <input type="date" formControlName="toIncidentDate" placeholder="To Incident Date">
+    <input type="date" formControlName="dob" placeholder="DOB">
+    <input formControlName="emailId" placeholder="Email">
+    <input formControlName="phoneNumber" placeholder="Phone">
+    <input formControlName="examiner" placeholder="Examiner">
+    <input formControlName="jurisdictionClaimNumber" placeholder="Jurisdiction Claim #">
+    <input formControlName="affiliatedClaimNumber" placeholder="Affiliate Claim #">
+  </div>
+
+  <div class="actions">
+    <button type="submit">Search</button>
+    <button type="button" (click)="onReset()">Reset</button>
+    <button type="button" (click)="onExportCsv()">Download CSV</button>
+  </div>
+</form>

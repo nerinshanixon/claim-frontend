@@ -1,0 +1,45 @@
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th></th>
+        <th (click)="setSort('claimNumber')">Claim #</th>
+        <th (click)="setSort('claimantName')">Claimant</th>
+        <th (click)="setSort('incidentDate')">Incident Date</th>
+        <th (click)="setSort('status')">Status</th>
+        <th (click)="setSort('employer')">Insured</th>
+        <th (click)="setSort('examiner')">Examiner</th>
+        <th>SSN</th>
+        <th>Program</th>
+        <th>Org1</th>
+        <th>Org2</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let r of items()">
+        <td><input type="checkbox"></td>
+        <td><a href="javascript:void(0)">{{ r.claimNumber }}</a></td>
+        <td>{{ r.claimantName }}</td>
+        <td>{{ r.incidentDate | date:'MM/dd/yyyy' }}</td>
+        <td><span class="status" [class.open]="r.status === 'Open'">{{ r.status }}</span></td>
+        <td>{{ r.employer }}</td>
+        <td>{{ r.examiner }}</td>
+        <td>{{ r.ssn }}</td>
+        <td>{{ r.program }}</td>
+        <td>{{ r.organization }}</td>
+        <td>{{ r.organization2 }}</td>
+      </tr>
+      <tr *ngIf="items().length === 0">
+        <td colspan="11" style="text-align:center; padding:12px;">No results</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="pager">
+  <button (click)="firstPage()" [disabled]="page() === 0">« First</button>
+  <button (click)="prevPage()" [disabled]="page() === 0">‹ Prev</button>
+  <span>Page {{ page() + 1 }} of {{ totalPages() }}</span>
+  <button (click)="nextPage()" [disabled]="page() + 1 >= totalPages()">Next ›</button>
+  <button (click)="lastPage()" [disabled]="page() + 1 >= totalPages()">Last »</button>
+</div>
