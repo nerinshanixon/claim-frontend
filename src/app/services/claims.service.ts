@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class ClaimsService {
-  private base = 'http://localhost:8080/api/claims';
+	private base = 'http://localhost:54617/api/claims';
 
   constructor(private http: HttpClient) {}
 
@@ -13,7 +13,10 @@ export class ClaimsService {
   }
 
   exportCsv(req: SearchRequest): Observable<Blob> {
-    return this.http.post(`${this.base}/export/csv`, req, { responseType: 'blob' });
+	
+	  return this.http.post(`${this.base}/export`, req, { responseType: 'blob' });
+	
+
   }
 }
 

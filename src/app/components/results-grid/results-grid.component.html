@@ -1,45 +1,105 @@
-<div class="table-wrap">
-  <table>
-    <thead>
-      <tr>
-        <th></th>
-        <th (click)="setSort('claimNumber')">Claim #</th>
-        <th (click)="setSort('claimantName')">Claimant</th>
-        <th (click)="setSort('incidentDate')">Incident Date</th>
-        <th (click)="setSort('status')">Status</th>
-        <th (click)="setSort('employer')">Insured</th>
-        <th (click)="setSort('examiner')">Examiner</th>
-        <th>SSN</th>
-        <th>Program</th>
-        <th>Org1</th>
-        <th>Org2</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let r of items()">
-        <td><input type="checkbox"></td>
-        <td><a href="javascript:void(0)">{{ r.claimNumber }}</a></td>
-        <td>{{ r.claimantName }}</td>
-        <td>{{ r.incidentDate | date:'MM/dd/yyyy' }}</td>
-        <td><span class="status" [class.open]="r.status === 'Open'">{{ r.status }}</span></td>
-        <td>{{ r.employer }}</td>
-        <td>{{ r.examiner }}</td>
-        <td>{{ r.ssn }}</td>
-        <td>{{ r.program }}</td>
-        <td>{{ r.organization }}</td>
-        <td>{{ r.organization2 }}</td>
-      </tr>
-      <tr *ngIf="items().length === 0">
-        <td colspan="11" style="text-align:center; padding:12px;">No results</td>
-      </tr>
-    </tbody>
-  </table>
-</div>
+<div class="results-container">
+  <!-- Scrollable Table -->
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th><input type="checkbox" /></th>
 
-<div class="pager">
-  <button (click)="firstPage()" [disabled]="page() === 0">« First</button>
-  <button (click)="prevPage()" [disabled]="page() === 0">‹ Prev</button>
-  <span>Page {{ page() + 1 }} of {{ totalPages() }}</span>
-  <button (click)="nextPage()" [disabled]="page() + 1 >= totalPages()">Next ›</button>
-  <button (click)="lastPage()" [disabled]="page() + 1 >= totalPages()">Last »</button>
+          <th *ngFor="let col of columns">
+            <div class="header-cell">
+              <span>{{ col.label }}</span>
+
+              <!-- Sort icons -->
+              <i
+                class="fa-solid fa-sort"
+                *ngIf="sortField !== col.field"
+                (click)="toggleSort(col.field)"
+              ></i>
+              <i
+                class="fa-solid fa-sort-up"
+                *ngIf="sortField === col.field && sortDir === 'asc'"
+                (click)="toggleSort(col.field)"
+              ></i>
+              <i
+                class="fa-solid fa-sort-down"
+                *ngIf="sortField === col.field && sortDir === 'desc'"
+                (click)="toggleSort(col.field)"
+              ></i>
+
+              <!-- Filter icon -->
+              <i class="fa-solid fa-filter" (click)="toggleFilter(col.field)"></i>
+
+              <!-- Filter popup -->
+              <div class="filter-popup" *ngIf="activeFilter === col.field">
+                <input
+                  type="text"
+                  class="filter-input"
+                  [(ngModel)]="filterValues[col.field]"
+                  placeholder="Enter value"
+                />
+                <div class="filter-buttons">
+                  <button class="filter-clear" (click)="clearFilter(col.field)">Clear</button>
+                  <button class="filter-apply" (click)="applyFilter(col.field)">Apply</button>
+                </div>
+              </div>
+            </div>
+          </th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let r of items()">
+          <td><input type="checkbox" /></td>
+          <td><a href="javascript:void(0)">{{ r.claimNumber }}</a></td>
+          <td>{{ r.claimantName || '-' }}</td>
+          <td>
+            <span class="status" [class.open]="r.status === 'Open'">{{ r.status || '-' }}</span>
+          </td>
+          <td>{{ r.incidentDate | date: 'MM/dd/yyyy' }}</td>
+          <td>{{ r.examiner || '-' }}</td>
+          <td>{{ r.employer || '-' }}</td>
+          <td>{{ r.program || '-' }}</td>
+          <td>{{ r.organization || '-' }}</td>
+          <td>{{ r.organization2 || '-' }}</td>
+          <td>{{ r.adjustingOffice || '-' }}</td>
+          <td>{{ r.brokerName || '-' }}</td>
+          <td>{{ r.claimantType || '-' }}</td>
+          <td>{{ r.jurisdictionClaimNumber || '-' }}</td>
+          <td>{{ r.affiliatedClaimNumber || '-' }}</td>
+          <td>{{ r.emailId || '-' }}</td>
+          <td>{{ r.phoneNumber || '-' }}</td>
+          <td>{{ r.ssn || '-' }}</td>
+          <td>{{ r.dob | date: 'MM/dd/yyyy' }}</td>
+        </tr>
+
+        <tr *ngIf="items().length === 0">
+          <td colspan="19" style="text-align: center; padding: 12px;">No results found</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination Footer -->
+  <div class="pagination-footer">
+    <div class="entry-info">
+      Showing {{ startEntry() }} to {{ endEntry() }} of {{ total() }} entries
+    </div>
+
+    <div class="pager">
+      <button (click)="firstPage()" [disabled]="page() === 0">«</button>
+      <button (click)="prevPage()" [disabled]="page() === 0">‹</button>
+      <span>Page</span>
+      <input
+        type="number"
+        [(ngModel)]="pageInput"
+        (change)="goToPage()"
+        [min]="1"
+        [max]="totalPages()"
+      />
+      <span>of {{ totalPages() }}</span>
+      <button (click)="nextPage()" [disabled]="page() + 1 >= totalPages()">›</button>
+      <button (click)="lastPage()" [disabled]="page() + 1 >= totalPages()">»</button>
+    </div>
+  </div>
 </div>

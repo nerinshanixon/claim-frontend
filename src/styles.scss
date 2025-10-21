@@ -1,4 +1,15 @@
-:root { --gap: 12px; --bg:#f6f7fb; --line:#e3e5ea; }
+
+:root {
+    --blue-header: #47697b;        /* top bar / section header */
+    --blue-dark: #3b5562;          /* button & table header background */
+    --blue-hover: #2e4652;         /* darker hover for buttons */
+    --blue-light: #f1f5f9;         /* background for alternating rows */
+    --border-gray: rgb(192, 192, 192);        /* subtle borders */
+    --text-dark: #1f2937;          /* general text */
+    --text-light: #ffffff;
+    --button-blue: #3b82f6;
+    --button-hover: #2563eb;
+  }
 body { margin:0; font-family:Inter, system-ui, Arial; background:var(--bg); }
 .hdr { position:sticky; top:0; background:rgb(0, 128, 192); color:#fff; padding:12px 16px; z-index:5; }
 .content { padding: 12px; }
@@ -20,5 +31,10 @@ form input { padding:8px; border:1px solid var(--line); border-radius:6px; }
 table { width:100%; border-collapse:collapse; }
 th, td { padding:8px 10px; border-bottom:1px solid var(--line); white-space:nowrap; }
 th { background:#f2f3f7; cursor:pointer; position:sticky; top:0; }
-.status.open { color:#10b981; font-weight:600; }
+.status.open { color:rgb(0, 128, 0); font-weight:600; }
 .pager { display:flex; gap:10px; align-items:center; margin:10px 0; }
+
+/* ====================================
+   Global Color Palette (Enterprise Theme)
+   ==================================== */
+
