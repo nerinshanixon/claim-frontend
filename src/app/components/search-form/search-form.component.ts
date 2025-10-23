@@ -6,7 +6,9 @@ import { saveAs } from 'file-saver';
 
 type Str = string | undefined;
 
+// ✅ Added "query" field for Quick Search
 interface SearchFormValue {
+  query: Str;
   claimantName: Str;
   claimNumber: Str;
   fromIncidentDate: Str;
@@ -39,8 +41,9 @@ interface SearchFormValue {
 export class SearchFormComponent {
   constructor(private fb: NonNullableFormBuilder, private store: ClaimsStore) {}
 
-  // Reactive Form Model
+  // ✅ Added "query" in the form builder
   form = this.fb.group<SearchFormValue>({
+    query: '',
     claimantName: '',
     claimNumber: '',
     fromIncidentDate: '',
@@ -63,7 +66,7 @@ export class SearchFormComponent {
     dob: ''
   });
 
-  // Clean form data before sending to backend
+  // ✅ Cleans form values before sending to backend
   private cleaned(): Partial<SearchFormValue> {
     const v = this.form.getRawValue();
     const out: Partial<SearchFormValue> = {};
@@ -71,7 +74,7 @@ export class SearchFormComponent {
     (Object.keys(v) as (keyof SearchFormValue)[]).forEach(k => {
       let val = v[k]?.toString().trim();
       if (val) {
-        // Convert date values to ISO yyyy-MM-dd
+        // Convert date values to yyyy-MM-dd
         if (k.toLowerCase().includes('date') || k === 'dob') {
           const parsed = new Date(val);
           if (!isNaN(parsed.getTime())) {
@@ -85,22 +88,25 @@ export class SearchFormComponent {
     return out;
   }
 
-  // Handle form submit
+  // ✅ Handles form submit event
   onSubmit(event: Event) {
     event.preventDefault();
     console.log('Angular submitting search...');
     this.onSearch();
   }
 
+  // ✅ Executes search via store
   onSearch() {
     console.log('Submitting search via Angular');
     this.store.setFilters(this.cleaned());
     this.store.search();
   }
 
+  // ✅ Clears form and results
   onReset() {
     console.log('Resetting form and clearing all results...');
     this.form.reset({
+      query: '',
       claimantName: '',
       claimNumber: '',
       fromIncidentDate: '',
@@ -123,9 +129,10 @@ export class SearchFormComponent {
       dob: ''
     });
 
-    this.store.clear(); // Clears all data from grid and resets filters
+    this.store.clear(); // Clears grid + filters
   }
 
+  // ✅ Triggers export
   onExportCsv() {
     this.store.exportCsv().subscribe((blob: Blob) => saveAs(blob, 'claims.csv'));
   }

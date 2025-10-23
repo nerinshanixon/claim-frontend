@@ -1,126 +1,123 @@
-import { Component, inject, computed } from '@angular/core';
+import { Component, ViewChild, AfterViewInit, HostListener, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { MatTableDataSource, MatTableModule } from '@angular/material/table';
+import { MatSort, MatSortModule } from '@angular/material/sort';
+import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
+import { MatIconModule } from '@angular/material/icon';
 import { ClaimsStore } from '../../state/claims.store';
 
 @Component({
   selector: 'app-results-grid',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatTableModule,
+    MatSortModule,
+    MatPaginatorModule,
+    MatIconModule
+  ],
   templateUrl: './results-grid.component.html',
   styleUrls: ['./results-grid.component.scss']
 })
-export class ResultsGridComponent {
-  private store = inject(ClaimsStore);
-
-  // Columns with label + field mapping
-  columns = [
-    { label: 'Claim #', field: 'claimNumber' },
-    { label: 'Claimant Name', field: 'claimantName' },
-    { label: 'Status', field: 'status' },
-    { label: 'Incident Date', field: 'incidentDate' },
-    { label: 'Examiner', field: 'examiner' },
-    { label: 'Employer', field: 'employer' },
-    { label: 'Program', field: 'program' },
-    { label: 'Organization 1', field: 'organization' },
-    { label: 'Organization 2', field: 'organization2' },
-    { label: 'Adjusting Office', field: 'adjustingOffice' },
-    { label: 'Broker', field: 'brokerName' },
-    { label: 'Claimant Type', field: 'claimantType' },
-    { label: 'Jurisdiction Claim #', field: 'jurisdictionClaimNumber' },
-    { label: 'Affiliated Claim #', field: 'affiliatedClaimNumber' },
-    { label: 'Email ID', field: 'emailId' },
-    { label: 'Phone', field: 'phoneNumber' },
-    { label: 'SSN', field: 'ssn' },
-    { label: 'DOB', field: 'dob' }
+export class ResultsGridComponent implements AfterViewInit {
+  displayedColumns: string[] = [
+    'claimNumber', 'claimantName', 'status', 'incidentDate', 'examiner',
+    'employer', 'program', 'organization', 'organization2', 'adjustingOffice',
+    'brokerName', 'claimantType', 'jurisdictionClaimNumber', 'affiliatedClaimNumber',
+    'emailId', 'phoneNumber', 'ssn', 'dob'
   ];
 
-  // Signals
-  items = this.store.items;
-  total = this.store.total;
-  page = this.store.page;
-  pageSize = this.store.pageSize;
-
-  // Sorting + filtering states
-  sortField = '';
-  sortDir: 'asc' | 'desc' = 'asc';
+  dataSource = new MatTableDataSource<any>([]);
+  columnFilters: Record<string, string> = {};
   activeFilter: string | null = null;
-  filterValues: Record<string, string> = {};
+  popupPosition: { top: string; left: string } = { top: '0px', left: '0px' };
 
-  pageInput = this.page() + 1;
+  @ViewChild(MatSort) sort!: MatSort;
+  @ViewChild(MatPaginator) paginator!: MatPaginator;
 
-  totalPages = computed(() => {
-    const total = this.total();
-    const pageSize = this.pageSize();
-    return total > 0 ? Math.ceil(total / pageSize) : 1;
-  });
+  constructor(public store: ClaimsStore) {
+    // ✅ Reactively update the grid whenever store changes
+    effect(() => {
+      const items = this.store.items();
+      this.dataSource.data = items ?? [];
+    });
+  }
 
-  startEntry = computed(() => (this.total() > 0 ? this.page() * this.pageSize() + 1 : 0));
-  endEntry = computed(() => Math.min((this.page() + 1) * this.pageSize(), this.total()));
+  ngAfterViewInit(): void {
+    this.dataSource.sort = this.sort;
+    this.dataSource.paginator = this.paginator;
+  }
 
-  // Sorting toggle
-  toggleSort(field: string) {
-    if (this.sortField === field) {
-      this.sortDir = this.sortDir === 'asc' ? 'desc' : 'asc';
-    } else {
-      this.sortField = field;
-      this.sortDir = 'asc';
+  /** ✅ Convert camelCase column name to readable text */
+  headerLabel(col: string): string {
+    if (!col) return '';
+    const spaced = col.replace(/([A-Z])/g, ' $1').trim();
+    return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+  }
+
+  /** ✅ Toggle the filter popup for a given column */
+  toggleFilter(col: string, event: MouseEvent): void {
+    event.stopPropagation();
+
+    // Close same popup if already open
+    if (this.activeFilter === col) {
+      this.activeFilter = null;
+      return;
     }
-    this.store.setFilters({ sort: `${field}:${this.sortDir}` });
-    this.store.search();
-  }
 
-  // Filter handlers
-  toggleFilter(field: string) {
-    this.activeFilter = this.activeFilter === field ? null : field;
-  }
+    const rect = (event.target as HTMLElement).getBoundingClientRect();
+    const popupWidth = 240;
+    const margin = 10;
 
-  applyFilter(field: string) {
-    this.store.setFilters({ [field]: this.filterValues[field] });
-    this.store.search();
-    this.activeFilter = null;
-  }
+    let left = rect.left - 100;
+    let top = rect.bottom + 8;
 
-  clearFilter(field: string) {
-    this.filterValues[field] = '';
-    this.store.setFilters({ [field]: '' });
-    this.store.search();
-    this.activeFilter = null;
-  }
-
-  // Pagination
-  firstPage() {
-    this.store.setPage(0);
-    this.store.search();
-    this.pageInput = 1;
-  }
-
-  prevPage() {
-    if (this.page() > 0) {
-      this.store.setPage(this.page() - 1);
-      this.store.search();
-      this.pageInput = this.page() + 1;
+    // Prevent popup from overflowing off screen
+    if (left + popupWidth > window.innerWidth - margin) {
+      left = window.innerWidth - popupWidth - margin;
     }
+    if (left < margin) left = margin;
+    if (top + 160 > window.innerHeight) top = rect.top - 160;
+
+    this.popupPosition = { top: `${top}px`, left: `${left}px` };
+    this.activeFilter = col;
   }
 
-  nextPage() {
-    if (this.page() + 1 < this.totalPages()) {
-      this.store.setPage(this.page() + 1);
-      this.store.search();
-      this.pageInput = this.page() + 1;
+  /** ✅ Apply filter for selected column */
+  applyColumnFilter(col: string | null): void {
+    if (!col) return;
+    const value = this.columnFilters[col]?.trim().toLowerCase() || '';
+
+    this.dataSource.filterPredicate = (data, filter) => {
+      const cell = data[col] ? data[col].toString().toLowerCase() : '';
+      return cell.includes(filter);
+    };
+
+    this.dataSource.filter = value;
+    this.activeFilter = null; // close popup
+  }
+
+  /** ✅ Clear filter for selected column */
+  clearColumnFilter(col: string | null): void {
+    if (!col) return;
+    this.columnFilters[col] = '';
+    this.dataSource.filter = '';
+    this.activeFilter = null; // close popup
+  }
+
+  /** ✅ ngFor trackBy optimization */
+  trackByFn(index: number, col: string): string {
+    return col;
+  }
+
+  /** ✅ Close popup when clicking outside */
+  @HostListener('document:click', ['$event'])
+  onClickOutside(event: MouseEvent): void {
+    const target = event.target as HTMLElement;
+    if (!target.closest('.filter-popup') && !target.closest('.filter-icon')) {
+      this.activeFilter = null;
     }
-  }
-
-  lastPage() {
-    const last = this.totalPages() - 1;
-    this.store.setPage(last);
-    this.store.search();
-    this.pageInput = this.totalPages();
-  }
-
-  goToPage() {
-    const p = Math.max(1, Math.min(this.pageInput, this.totalPages()));
-    this.store.setPage(p - 1);
-    this.store.search();
   }
 }

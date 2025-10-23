@@ -1,5 +1,5 @@
 /* ===========================================
-   CLAIMS SEARCH FORM (Enterprise Blue-Gray Theme)
+   CLAIMS SEARCH FORM (Light Blue-Gray Button Theme)
    =========================================== */
 
 /* ---------- MAIN CONTAINER ---------- */
@@ -15,8 +15,8 @@
 
 /* ---------- PAGE HEADER ---------- */
 .page-header {
-  background: var(--blue-header);
-  color: var(--text-light);
+  background: #567485; /* Darker blue-gray header bar */
+  color: #ffffff;
   padding: 12px 16px;
   font-size: 18px;
   font-weight: 600;
@@ -31,7 +31,7 @@
   gap: 16px;
 }
 
-/* ---------- HEADER ROW (TOP-RIGHT AREA) ---------- */
+/* ---------- HEADER ROW ---------- */
 .header-row {
   display: flex;
   justify-content: space-between;
@@ -43,7 +43,7 @@
   flex: 1;
 }
 
-/* ✅ Top Right Alignment */
+/* ---------- TOP RIGHT AREA ---------- */
 .top-right {
   display: flex;
   align-items: center;
@@ -51,7 +51,7 @@
   margin-right: 20px;
 }
 
-/* Quick Search + Claimant Name Styling */
+/* ---------- QUICK SEARCH + CLAIMANT ---------- */
 .quick-search,
 .claimant-name {
   display: flex;
@@ -130,60 +130,63 @@
 
 .field-group input:focus,
 .field-group select:focus {
-  border-color: var(--blue-header);
-  box-shadow: 0 0 0 2px rgba(71, 105, 123, 0.15);
+  border-color: #567485;
+  box-shadow: 0 0 0 2px rgba(86, 116, 133, 0.3);
   outline: none;
 }
 
-/* ---------- TOOLBAR ---------- */
+/* ---------- TOOLBAR (Dark Blue-Gray Background) ---------- */
 .search-toolbar {
   display: flex;
   justify-content: flex-start;
   align-items: center;
-  gap: 12px;
-  background: var(--blue-dark);
+  gap: 10px;
+  background: #567485; /* Dark blue-gray bar from your image */
   padding: 10px 12px;
-  border-radius: 4px;
-  border: 1px solid var(--border-gray);
+  border-radius: 6px;
+  border: 1px solid #4b6271;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
 }
 
-/* ---------- BUTTONS ---------- */
+/* ---------- BUTTONS (Lighter Blue-Gray) ---------- */
 .btn {
-  border: none;
-  border-radius: 3px;
-  color: white;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #4b6271;
+  border-radius: 6px;
+  background: #7894a7; /* Lighter blue-gray from your reference */
+  color: #ffffff;
   font-size: 13px;
-  padding: 6px 14px;
-  cursor: pointer;
   font-weight: 500;
-  transition: background-color 0.2s ease, opacity 0.2s ease;
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 
-/* Blue “Search” button */
-.btn.search {
-  background: var(--blue-header);
-}
-.btn.search:hover {
-  background: var(--blue-hover);
+/* Buttons separated visually */
+.btn + .btn {
+  margin-left: 8px;
 }
 
-/* Gray “Reset” button */
-.btn.reset {
-  background: #6b7280;
-}
-.btn.reset:hover {
-  background: #4b5563;
+/* Hover: lighter shade */
+.btn:hover {
+  background: #8fa8b9;
 }
 
-/* Dark “Download” button */
-.btn.download {
-  background: #374151;
-}
-.btn.download:hover {
-  background: #1f2937;
+/* Active: pressed look */
+.btn:active {
+  background: #6a8493;
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.25);
 }
 
-/* ---------- RESPONSIVE FIXES ---------- */
+/* Button icons */
+.btn i {
+  font-size: 14px;
+}
+
+/* ---------- RESPONSIVE FIX ---------- */
 @media (max-width: 1400px) {
   .search-fields {
     grid-template-columns: repeat(3, minmax(260px, 1fr));
@@ -218,6 +221,11 @@
   .search-toolbar {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .btn + .btn {
+    margin-left: 0;
+    margin-top: 8px; /* vertical gap for stacked buttons */
   }
 
   .top-right {

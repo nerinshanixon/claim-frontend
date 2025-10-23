@@ -1,105 +1,57 @@
-<div class="results-container">
-  <!-- Scrollable Table -->
-  <div class="table-scroll">
-    <table>
-      <thead>
-        <tr>
-          <th><input type="checkbox" /></th>
+<div class="results-wrapper mat-elevation-z8">
+  <div class="table-container">
+    <!-- 🧾 Data Table -->
+    <table mat-table [dataSource]="dataSource" matSort class="results-table">
 
-          <th *ngFor="let col of columns">
-            <div class="header-cell">
-              <span>{{ col.label }}</span>
+      <!-- ✅ Dynamic Columns with Sort + Filter -->
+      <ng-container
+        *ngFor="let col of displayedColumns; trackBy: trackByFn"
+        [matColumnDef]="col">
 
-              <!-- Sort icons -->
-              <i
-                class="fa-solid fa-sort"
-                *ngIf="sortField !== col.field"
-                (click)="toggleSort(col.field)"
-              ></i>
-              <i
-                class="fa-solid fa-sort-up"
-                *ngIf="sortField === col.field && sortDir === 'asc'"
-                (click)="toggleSort(col.field)"
-              ></i>
-              <i
-                class="fa-solid fa-sort-down"
-                *ngIf="sortField === col.field && sortDir === 'desc'"
-                (click)="toggleSort(col.field)"
-              ></i>
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+          <div class="header-cell">
+            {{ headerLabel(col) }}
+            <div class="icons">
+              <mat-icon
+                class="sort-icon"
+                fontSet="fa"
+                fontIcon="fa-sort">
+              </mat-icon>
 
-              <!-- Filter icon -->
-              <i class="fa-solid fa-filter" (click)="toggleFilter(col.field)"></i>
-
-              <!-- Filter popup -->
-              <div class="filter-popup" *ngIf="activeFilter === col.field">
-                <input
-                  type="text"
-                  class="filter-input"
-                  [(ngModel)]="filterValues[col.field]"
-                  placeholder="Enter value"
-                />
-                <div class="filter-buttons">
-                  <button class="filter-clear" (click)="clearFilter(col.field)">Clear</button>
-                  <button class="filter-apply" (click)="applyFilter(col.field)">Apply</button>
-                </div>
-              </div>
+              <mat-icon
+                class="filter-icon"
+                fontSet="fa"
+                fontIcon="fa-filter"
+                (click)="toggleFilter(col, $event)">
+              </mat-icon>
             </div>
-          </th>
-        </tr>
-      </thead>
+          </div>
+        </th>
 
-      <tbody>
-        <tr *ngFor="let r of items()">
-          <td><input type="checkbox" /></td>
-          <td><a href="javascript:void(0)">{{ r.claimNumber }}</a></td>
-          <td>{{ r.claimantName || '-' }}</td>
-          <td>
-            <span class="status" [class.open]="r.status === 'Open'">{{ r.status || '-' }}</span>
-          </td>
-          <td>{{ r.incidentDate | date: 'MM/dd/yyyy' }}</td>
-          <td>{{ r.examiner || '-' }}</td>
-          <td>{{ r.employer || '-' }}</td>
-          <td>{{ r.program || '-' }}</td>
-          <td>{{ r.organization || '-' }}</td>
-          <td>{{ r.organization2 || '-' }}</td>
-          <td>{{ r.adjustingOffice || '-' }}</td>
-          <td>{{ r.brokerName || '-' }}</td>
-          <td>{{ r.claimantType || '-' }}</td>
-          <td>{{ r.jurisdictionClaimNumber || '-' }}</td>
-          <td>{{ r.affiliatedClaimNumber || '-' }}</td>
-          <td>{{ r.emailId || '-' }}</td>
-          <td>{{ r.phoneNumber || '-' }}</td>
-          <td>{{ r.ssn || '-' }}</td>
-          <td>{{ r.dob | date: 'MM/dd/yyyy' }}</td>
-        </tr>
+        <td mat-cell *matCellDef="let element">
+          {{ element[col] ?? '-' }}
+        </td>
+      </ng-container>
 
-        <tr *ngIf="items().length === 0">
-          <td colspan="19" style="text-align: center; padding: 12px;">No results found</td>
-        </tr>
-      </tbody>
+      <!-- ✅ Table Header and Rows -->
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
     </table>
   </div>
 
-  <!-- Pagination Footer -->
-  <div class="pagination-footer">
-    <div class="entry-info">
-      Showing {{ startEntry() }} to {{ endEntry() }} of {{ total() }} entries
-    </div>
+  <!-- ✅ Pagination -->
+  <mat-paginator [pageSizeOptions]="[10, 20, 50]" showFirstLastButtons></mat-paginator>
 
-    <div class="pager">
-      <button (click)="firstPage()" [disabled]="page() === 0">«</button>
-      <button (click)="prevPage()" [disabled]="page() === 0">‹</button>
-      <span>Page</span>
-      <input
-        type="number"
-        [(ngModel)]="pageInput"
-        (change)="goToPage()"
-        [min]="1"
-        [max]="totalPages()"
-      />
-      <span>of {{ totalPages() }}</span>
-      <button (click)="nextPage()" [disabled]="page() + 1 >= totalPages()">›</button>
-      <button (click)="lastPage()" [disabled]="page() + 1 >= totalPages()">»</button>
+  <!-- ✅ Floating Filter Popup -->
+  <div *ngIf="activeFilter" class="filter-popup" [ngStyle]="popupPosition">
+    <input
+      type="text"
+      class="filter-input"
+      [(ngModel)]="columnFilters[activeFilter]"
+      placeholder="Filter {{ headerLabel(activeFilter) }}" />
+    <div class="filter-buttons">
+      <button class="filter-apply" (click)="applyColumnFilter(activeFilter)">Apply</button>
+      <button class="filter-clear" (click)="clearColumnFilter(activeFilter)">Clear</button>
     </div>
   </div>
 </div>

@@ -1,25 +1,34 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-@Injectable({ providedIn: 'root' })
+// =============================
+// 🌐 Service Definition
+// =============================
+@Injectable({
+  providedIn: 'root'
+})
 export class ClaimsService {
-	private base = 'http://localhost:54617/api/claims';
+  private baseUrl = 'http://localhost:54617/api/claims';
 
   constructor(private http: HttpClient) {}
 
+  // 🔹 SEARCH claims (returns paginated response)
   search(req: SearchRequest): Observable<SearchResponse> {
-    return this.http.post<SearchResponse>(`${this.base}/search`, req);
+    return this.http.post<SearchResponse>(`${this.baseUrl}/search`, req);
   }
 
+  // 🔹 EXPORT claims to CSV (backend returns Blob)
   exportCsv(req: SearchRequest): Observable<Blob> {
-	
-	  return this.http.post(`${this.base}/export`, req, { responseType: 'blob' });
-	
-
+    return this.http.post(`${this.baseUrl}/export`, req, { responseType: 'blob' });
   }
 }
 
+// =============================
+// 🧾 Interfaces (can move to models/claim.model.ts)
+// =============================
+
+// 🔹 Request payload for searching
 export interface SearchRequest {
   query?: string;
   claimNumber?: string;
@@ -46,6 +55,7 @@ export interface SearchRequest {
   sort?: string;
 }
 
+// 🔹 Claim record returned from backend
 export interface ClaimDto {
   id: number;
   claimNumber: string;
@@ -69,6 +79,7 @@ export interface ClaimDto {
   adjustingOffice: string;
 }
 
+// 🔹 Paginated response wrapper
 export interface SearchResponse {
   items: ClaimDto[];
   page: number;
